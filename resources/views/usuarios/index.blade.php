@@ -1,231 +1,273 @@
 @extends('layouts.app')
 
 @section('title', 'Usuarios')
+
 @section('page-title', 'Administración de usuarios')
+
 
 @section('content')
 
-<div class="card p-4 mb-4">
 
-    <h4 class="mb-1">
-        Nuevo usuario
-    </h4>
+<style>
 
-    <p class="text-secondary mb-4">
-        Registra una nueva cuenta y asigna su rol dentro del sistema.
-    </p>
-
-    @if($errors->any())
-
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-
-            </ul>
-        </div>
-
-    @endif
+    .usuario-card {
+        border: 0;
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .06);
+    }
 
 
-    <form
-        method="POST"
-        action="{{ route('usuarios.store') }}"
-    >
-
-        @csrf
-
-        <div class="row g-3">
-
-            <div class="col-md-6">
-
-                <label class="form-label">
-                    Nombre de usuario
-                </label>
-
-                <input
-                    type="text"
-                    name="nombre"
-                    class="form-control"
-                    value="{{ old('nombre') }}"
-                    required
-                >
-
-            </div>
+    .buscador-usuarios {
+        max-width: 520px;
+    }
 
 
-            <div class="col-md-6">
+    .rol-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
 
-                <label class="form-label">
-                    Correo
-                </label>
+        padding: 7px 11px;
 
-                <input
-                    type="email"
-                    name="correo"
-                    class="form-control"
-                    value="{{ old('correo') }}"
-                    required
-                >
+        border-radius: 20px;
 
-            </div>
+        font-size: 13px;
 
-
-            <div class="col-md-6">
-
-                <label class="form-label">
-                    Contraseña
-                </label>
-
-                <input
-                    type="password"
-                    name="password"
-                    class="form-control"
-                    required
-                >
-
-            </div>
+        background: #eef3f7;
+        color: #173b57;
+    }
 
 
-            <div class="col-md-6">
+    .usuario-avatar {
+        width: 38px;
+        height: 38px;
 
-                <label class="form-label">
-                    Rol
-                </label>
+        border-radius: 50%;
 
-                <select
-                    name="id_rol"
-                    id="rolNuevo"
-                    class="form-select"
-                    required
-                >
+        background: #edf6f6;
+        color: #2f8b8d;
 
-                    <option value="">
-                        Selecciona un rol
-                    </option>
+        display: flex;
+        justify-content: center;
+        align-items: center;
 
-                    @foreach($roles as $rol)
+        font-size: 18px;
 
-                        <option
-                            value="{{ $rol->id_rol }}"
-                            @selected(
-                                old('id_rol') == $rol->id_rol
-                            )
-                        >
-                            {{ $rol->nombre }}
-                        </option>
-
-                    @endforeach
-
-                </select>
-
-            </div>
+        flex-shrink: 0;
+    }
 
 
-            <div
-                class="col-md-12"
-                id="campoEmpleado"
-                style="display:none;"
-            >
-
-                <label class="form-label">
-                    Empleado relacionado
-                </label>
-
-                <select
-                    name="id_empleado"
-                    id="idEmpleado"
-                    class="form-select"
-                >
-
-                    <option value="">
-                        Selecciona un empleado
-                    </option>
-
-                    @foreach($empleados as $empleado)
-
-                        <option
-                            value="{{ $empleado->id_empleado }}"
-                            @selected(
-                                old('id_empleado') == $empleado->id_empleado
-                            )
-                        >
-                            {{ $empleado->nombre }}
-                            {{ $empleado->apellido_paterno }}
-                            {{ $empleado->apellido_materno }}
-                        </option>
-
-                    @endforeach
-
-                </select>
+    .usuario-nombre {
+        font-weight: 600;
+    }
 
 
-                <small class="text-secondary">
-                    Solo aparecen empleados que todavía no tienen una cuenta de usuario.
-                </small>
-
-            </div>
-
-        </div>
+    .usuario-correo {
+        color: #6c757d;
+        font-size: 13px;
+    }
 
 
-        <div
-            id="avisoEmpleado"
-            class="alert alert-info mt-4"
-            style="display:none;"
-        >
+    .sin-resultados {
+        display: none;
+    }
 
-            <i class="bi bi-info-circle me-1"></i>
-
-            Este usuario se relacionará con un empleado existente.
-            No se creará otro registro en empleados.
-
-        </div>
+</style>
 
 
-        <div class="mt-4">
 
-            <button
-                type="submit"
-                class="btn btn-gold"
-            >
+<div
+    class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"
+>
 
-                <i class="bi bi-person-plus"></i>
+    <div>
 
-                Crear usuario
+        <h1 class="page-title mb-1">
+            Administración de usuarios
+        </h1>
 
-            </button>
+        <p class="text-secondary mb-0">
+            Busca usuarios registrados y administra su rol dentro del sistema.
+        </p>
 
-        </div>
-
-    </form>
+    </div>
 
 </div>
 
 
 
-<div class="card p-4">
+@if(session('success'))
 
-    <h4 class="mb-4">
-        Usuarios registrados
-    </h4>
+    <div
+        class="alert alert-success alert-dismissible fade show"
+    >
+
+        <i class="bi bi-check-circle me-2"></i>
+
+        {{ session('success') }}
+
+
+        <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+        ></button>
+
+    </div>
+
+@endif
+
+
+
+@if(session('error'))
+
+    <div
+        class="alert alert-danger alert-dismissible fade show"
+    >
+
+        <i
+            class="bi bi-exclamation-triangle me-2"
+        ></i>
+
+        {{ session('error') }}
+
+
+        <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+        ></button>
+
+    </div>
+
+@endif
+
+
+
+@if($errors->any())
+
+    <div
+        class="alert alert-danger alert-dismissible fade show"
+    >
+
+        <strong>
+            Revisa la información:
+        </strong>
+
+
+        <ul class="mb-0 mt-2">
+
+            @foreach($errors->all() as $error)
+
+                <li>
+                    {{ $error }}
+                </li>
+
+            @endforeach
+
+        </ul>
+
+
+        <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+        ></button>
+
+    </div>
+
+@endif
+
+
+
+<div class="card usuario-card p-4">
+
+
+    <div
+        class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"
+    >
+
+        <div>
+
+            <h4 class="mb-1">
+                Usuarios registrados
+            </h4>
+
+            <p class="text-secondary mb-0">
+
+                Todos los usuarios se registran inicialmente
+                como clientes.
+
+            </p>
+
+        </div>
+
+
+        <div class="buscador-usuarios w-100">
+
+            <div class="input-group">
+
+                <span class="input-group-text">
+
+                    <i class="bi bi-search"></i>
+
+                </span>
+
+
+                <input
+                    type="text"
+                    id="buscarUsuario"
+                    class="form-control"
+                    placeholder="Buscar por nombre, correo o rol..."
+                    autocomplete="off"
+                >
+
+
+                <button
+                    type="button"
+                    id="limpiarBusquedaUsuario"
+                    class="btn btn-outline-secondary"
+                >
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
 
 
     <div class="table-responsive">
 
-        <table class="table align-middle">
+        <table
+            class="table table-hover align-middle"
+            id="tablaUsuarios"
+        >
 
             <thead>
 
                 <tr>
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Correo</th>
-                    <th>Rol</th>
-                    <th>Empleado relacionado</th>
-                    <th>Acciones</th>
+
+                    <th>
+                        Usuario
+                    </th>
+
+                    <th>
+                        Rol actual
+                    </th>
+
+                    <th>
+                        Empleado relacionado
+                    </th>
+
+                    <th class="text-end">
+                        Acción
+                    </th>
+
                 </tr>
 
             </thead>
@@ -235,44 +277,124 @@
 
                 @forelse($usuarios as $usuario)
 
-                    <tr>
+                    @php
+
+                        $nombreEmpleado = '';
+
+                        if ($usuario->id_empleado) {
+
+                            $nombreEmpleado = trim(
+                                $usuario->empleado_nombre .
+                                ' ' .
+                                $usuario->apellido_paterno .
+                                ' ' .
+                                ($usuario->apellido_materno ?? '')
+                            );
+                        }
+
+                    @endphp
+
+
+                    <tr
+                        class="fila-usuario"
+                        data-busqueda="{{
+                            strtolower(
+                                $usuario->nombre .
+                                ' ' .
+                                $usuario->correo .
+                                ' ' .
+                                $usuario->rol .
+                                ' ' .
+                                $nombreEmpleado
+                            )
+                        }}"
+                    >
+
 
                         <td>
-                            {{ $usuario->id_usuario }}
+
+                            <div
+                                class="d-flex align-items-center gap-3"
+                            >
+
+                                <div class="usuario-avatar">
+
+                                    <i class="bi bi-person"></i>
+
+                                </div>
+
+
+                                <div>
+
+                                    <div class="usuario-nombre">
+
+                                        {{ $usuario->nombre }}
+
+
+                                        @if(
+                                            $usuario->id_usuario ==
+                                            session('id_usuario')
+                                        )
+
+                                            <span
+                                                class="badge bg-primary ms-1"
+                                            >
+                                                Tú
+                                            </span>
+
+                                        @endif
+
+                                    </div>
+
+
+                                    <div class="usuario-correo">
+
+                                        {{ $usuario->correo }}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
                         </td>
 
 
-                        <td>
-                            {{ $usuario->nombre }}
-                        </td>
-
-
-                        <td>
-                            {{ $usuario->correo }}
-                        </td>
-
 
                         <td>
 
-                            <span class="badge bg-secondary">
+                            <span class="rol-badge">
+
+                                <i class="bi bi-shield-check"></i>
+
                                 {{ $usuario->rol }}
+
                             </span>
 
                         </td>
+
 
 
                         <td>
 
                             @if($usuario->id_empleado)
 
-                                {{ $usuario->empleado_nombre }}
-                                {{ $usuario->apellido_paterno }}
-                                {{ $usuario->apellido_materno }}
+                                <div>
+
+                                    <i
+                                        class="bi bi-person-badge me-1"
+                                    ></i>
+
+                                    {{ $nombreEmpleado }}
+
+                                </div>
 
                             @else
 
                                 <span class="text-secondary">
+
                                     No aplica
+
                                 </span>
 
                             @endif
@@ -280,53 +402,40 @@
                         </td>
 
 
-                        <td class="text-nowrap">
 
-                            <a
-                                href="{{ route(
-                                    'usuarios.edit',
-                                    $usuario->id_usuario
-                                ) }}"
-                                class="btn btn-sm btn-outline-secondary"
-                            >
-
-                                <i class="bi bi-pencil-square"></i>
-
-                                Editar
-
-                            </a>
+                        <td class="text-end">
 
 
                             @if(
-                                $usuario->id_usuario !=
+                                $usuario->id_usuario ==
                                 session('id_usuario')
                             )
 
-                                <form
-                                    method="POST"
-                                    action="{{ route(
-                                        'usuarios.destroy',
-                                        $usuario->id_usuario
-                                    ) }}"
-                                    class="d-inline"
-                                    onsubmit="return confirm('¿Eliminar este usuario?');"
+                                <span
+                                    class="text-secondary small"
                                 >
 
-                                    @csrf
-                                    @method('DELETE')
+                                    Cuenta actual
 
-                                    <button
-                                        type="submit"
-                                        class="btn btn-sm btn-outline-danger"
-                                    >
+                                </span>
 
-                                        <i class="bi bi-trash3"></i>
 
-                                        Eliminar
+                            @else
 
-                                    </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-primary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#rolUsuario{{ $usuario->id_usuario }}"
+                                >
 
-                                </form>
+                                    <i
+                                        class="bi bi-person-gear"
+                                    ></i>
+
+                                    Cambiar rol
+
+                                </button>
 
                             @endif
 
@@ -334,20 +443,48 @@
 
                     </tr>
 
+
                 @empty
 
                     <tr>
 
                         <td
-                            colspan="6"
-                            class="text-center py-4"
+                            colspan="4"
+                            class="text-center py-5 text-secondary"
                         >
+
+                            <i
+                                class="bi bi-people fs-2 d-block mb-2"
+                            ></i>
+
                             No hay usuarios registrados.
+
                         </td>
 
                     </tr>
 
                 @endforelse
+
+
+                <tr
+                    id="sinResultadosUsuarios"
+                    class="sin-resultados"
+                >
+
+                    <td
+                        colspan="4"
+                        class="text-center py-5 text-secondary"
+                    >
+
+                        <i
+                            class="bi bi-search fs-2 d-block mb-2"
+                        ></i>
+
+                        No se encontraron usuarios.
+
+                    </td>
+
+                </tr>
 
             </tbody>
 
@@ -359,81 +496,486 @@
 
 
 
+
+@foreach($usuarios as $usuario)
+
+
+    @if(
+        $usuario->id_usuario !=
+        session('id_usuario')
+    )
+
+
+        <div
+            class="modal fade"
+            id="rolUsuario{{ $usuario->id_usuario }}"
+            tabindex="-1"
+            aria-hidden="true"
+        >
+
+            <div class="modal-dialog modal-dialog-centered">
+
+
+                <form
+                    method="POST"
+                    action="{{ route(
+                        'usuarios.update',
+                        $usuario->id_usuario
+                    ) }}"
+                    class="modal-content formulario-rol"
+                >
+
+                    @csrf
+
+                    @method('PUT')
+
+
+                    <div class="modal-header">
+
+                        <h5 class="modal-title">
+
+                            <i
+                                class="bi bi-person-gear me-2"
+                            ></i>
+
+                            Asignar rol
+
+                        </h5>
+
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                        ></button>
+
+                    </div>
+
+
+
+                    <div class="modal-body">
+
+
+                        <div
+                            class="border rounded-3 p-3 mb-4 bg-light"
+                        >
+
+                            <div class="fw-semibold">
+
+                                {{ $usuario->nombre }}
+
+                            </div>
+
+
+                            <div class="text-secondary small">
+
+                                {{ $usuario->correo }}
+
+                            </div>
+
+
+                            <div class="mt-2">
+
+                                Rol actual:
+
+                                <strong>
+                                    {{ $usuario->rol }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <div class="mb-3">
+
+                            <label
+                                class="form-label fw-semibold"
+                            >
+
+                                Nuevo rol
+
+                            </label>
+
+
+                            <select
+                                name="id_rol"
+                                class="form-select selector-rol"
+                                required
+                            >
+
+                                @foreach($roles as $rol)
+
+                                    <option
+                                        value="{{ $rol->id_rol }}"
+                                        @selected(
+                                            $usuario->id_rol ==
+                                            $rol->id_rol
+                                        )
+                                    >
+
+                                        {{ $rol->nombre }}
+
+                                    </option>
+
+                                @endforeach
+
+                            </select>
+
+                        </div>
+
+
+
+                        <div
+                            class="mb-3 campo-empleado"
+                        >
+
+                            <label
+                                class="form-label fw-semibold"
+                            >
+
+                                Empleado relacionado
+
+                            </label>
+
+
+                            <select
+                                name="id_empleado"
+                                class="form-select selector-empleado"
+                            >
+
+                                <option value="">
+
+                                    Selecciona un empleado
+
+                                </option>
+
+
+                                @foreach(
+                                    $empleados
+                                    as $empleado
+                                )
+
+                                    @php
+
+                                        $usuarioAsignado =
+                                            $empleadosAsignados[
+                                                $empleado->id_empleado
+                                            ]
+                                            ?? null;
+
+                                        $disponible =
+                                            !$usuarioAsignado ||
+                                            $usuarioAsignado ==
+                                            $usuario->id_usuario;
+
+                                    @endphp
+
+
+                                    @if($disponible)
+
+                                        <option
+                                            value="{{ $empleado->id_empleado }}"
+                                            @selected(
+                                                $usuario->id_empleado ==
+                                                $empleado->id_empleado
+                                            )
+                                        >
+
+                                            {{ $empleado->nombre }}
+
+                                            {{ $empleado->apellido_paterno }}
+
+                                            {{ $empleado->apellido_materno }}
+
+                                        </option>
+
+                                    @endif
+
+                                @endforeach
+
+                            </select>
+
+
+                            <small class="text-secondary">
+
+                                Solo es necesario para
+                                Empleado o Encargado de productos.
+
+                            </small>
+
+                        </div>
+
+
+
+                        <div
+                            class="alert alert-info aviso-empleado mb-0"
+                        >
+
+                            <i
+                                class="bi bi-info-circle me-1"
+                            ></i>
+
+                            Este usuario se relacionará con
+                            un empleado existente para poder
+                            realizar las operaciones correspondientes
+                            a su rol.
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="modal-footer">
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal"
+                        >
+
+                            Cancelar
+
+                        </button>
+
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+
+                            <i
+                                class="bi bi-check-lg me-1"
+                            ></i>
+
+                            Guardar rol
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+    @endif
+
+
+@endforeach
+
+
+
+
 <script>
 
 document.addEventListener(
     'DOMContentLoaded',
     function () {
 
-        const rol =
-            document.getElementById('rolNuevo');
 
-        const campoEmpleado =
-            document.getElementById('campoEmpleado');
+        /*
+        |--------------------------------------------------------------------------
+        | Buscador de usuarios
+        |--------------------------------------------------------------------------
+        */
 
-        const idEmpleado =
-            document.getElementById('idEmpleado');
+        const buscador =
+            document.getElementById(
+                'buscarUsuario'
+            );
 
-        const aviso =
-            document.getElementById('avisoEmpleado');
+        const limpiar =
+            document.getElementById(
+                'limpiarBusquedaUsuario'
+            );
+
+        const filas =
+            document.querySelectorAll(
+                '.fila-usuario'
+            );
+
+        const sinResultados =
+            document.getElementById(
+                'sinResultadosUsuarios'
+            );
 
 
-        function revisarRol() {
+        function filtrarUsuarios() {
 
-            const idRol =
-                Number(rol.value);
+            const texto =
+                buscador.value
+                    .toLocaleLowerCase(
+                        'es-MX'
+                    )
+                    .trim();
 
-            const necesitaEmpleado =
-                idRol === 2 || idRol === 3;
+            let visibles = 0;
 
 
-            if (necesitaEmpleado) {
+            filas.forEach(
+                function (fila) {
 
-                campoEmpleado.style.display =
-                    'block';
+                    const contenido =
+                        fila.dataset.busqueda
+                        || '';
 
-                aviso.style.display =
-                    'block';
+                    const mostrar =
+                        contenido.includes(
+                            texto
+                        );
 
-                idEmpleado.required =
-                    true;
 
-                idEmpleado.disabled =
-                    false;
+                    fila.style.display =
+                        mostrar
+                            ? ''
+                            : 'none';
 
-            } else {
 
-                campoEmpleado.style.display =
-                    'none';
+                    if (mostrar) {
+                        visibles++;
+                    }
+                }
+            );
 
-                aviso.style.display =
-                    'none';
 
-                idEmpleado.required =
-                    false;
+            if (sinResultados) {
 
-                idEmpleado.disabled =
-                    true;
-
-                idEmpleado.value =
-                    '';
-
+                sinResultados.style.display =
+                    visibles === 0
+                        ? 'table-row'
+                        : 'none';
             }
+        }
+
+
+        if (buscador) {
+
+            buscador.addEventListener(
+                'input',
+                filtrarUsuarios
+            );
 
         }
 
 
-        rol.addEventListener(
-            'change',
-            revisarRol
-        );
+        if (limpiar) {
+
+            limpiar.addEventListener(
+                'click',
+                function () {
+
+                    buscador.value = '';
+
+                    filtrarUsuarios();
+
+                    buscador.focus();
+                }
+            );
+
+        }
 
 
-        revisarRol();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Mostrar empleado solo para roles 2 y 3
+        |--------------------------------------------------------------------------
+        */
+
+        document
+            .querySelectorAll(
+                '.formulario-rol'
+            )
+            .forEach(
+                function (formulario) {
+
+                    const rol =
+                        formulario
+                            .querySelector(
+                                '.selector-rol'
+                            );
+
+                    const campoEmpleado =
+                        formulario
+                            .querySelector(
+                                '.campo-empleado'
+                            );
+
+                    const empleado =
+                        formulario
+                            .querySelector(
+                                '.selector-empleado'
+                            );
+
+                    const aviso =
+                        formulario
+                            .querySelector(
+                                '.aviso-empleado'
+                            );
+
+
+                    function revisarRol() {
+
+                        const idRol =
+                            Number(
+                                rol.value
+                            );
+
+                        const necesitaEmpleado =
+                            idRol === 2 ||
+                            idRol === 3;
+
+
+                        if (necesitaEmpleado) {
+
+                            campoEmpleado.style.display =
+                                'block';
+
+                            aviso.style.display =
+                                'block';
+
+                            empleado.disabled =
+                                false;
+
+                            empleado.required =
+                                true;
+
+                        } else {
+
+                            campoEmpleado.style.display =
+                                'none';
+
+                            aviso.style.display =
+                                'none';
+
+                            empleado.disabled =
+                                true;
+
+                            empleado.required =
+                                false;
+                        }
+                    }
+
+
+                    rol.addEventListener(
+                        'change',
+                        revisarRol
+                    );
+
+
+                    revisarRol();
+                }
+            );
 
     }
 );
 
 </script>
+
 
 @endsection
